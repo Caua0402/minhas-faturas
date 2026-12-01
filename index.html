@@ -70,6 +70,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .cc .pg.ok{background:#fff;color:#14532D}
 .cc.add{background:var(--surface-2);color:var(--muted);border:2px dashed var(--line);align-items:center;justify-content:center;font-weight:700}
 .cc.add::after{display:none}
+.ccw{position:relative;display:flex;min-width:0}
+.ccw .cc{flex:1;min-width:0}
+.ccw .cc .n{padding-right:44px}
+.cck{position:absolute;top:10px;right:10px;z-index:2;width:36px;height:36px;border-radius:10px;border:2px solid rgba(255,255,255,.85);background:rgba(0,0,0,.18);color:#fff;font-weight:800;font-size:1.1rem;display:grid;place-items:center;padding:0}
+.cck[aria-pressed="true"]{background:#fff;color:#14532D;border-color:#fff}
+.cck:disabled{opacity:.6}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:.85rem;font-weight:600;display:inline-flex;align-items:center;gap:6px}
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -501,7 +507,17 @@ function render(){
     else pgEl.hidden = true;
     b.setAttribute("aria-label", "Cartão " + k.nome + ": pagar fatura ou editar");
     b.onclick = () => openCardSheet(k);
-    cardsEl.appendChild(b);
+    const w = document.createElement("div"); w.className = "ccw"; w.appendChild(b);
+    if (fat > 0.004){ const pagaToda = pg >= fat - 0.004, ck = document.createElement("button"); ck.type = "button"; ck.className = "cck";
+      ck.setAttribute("aria-pressed", String(pagaToda)); ck.textContent = pagaToda ? "✓" : "";
+      ck.title = pagaToda ? "Desmarcar fatura paga" : "Marcar fatura como paga";
+      ck.setAttribute("aria-label", (pagaToda ? "Desmarcar fatura paga: " : "Marcar fatura paga: ") + k.nome);
+      ck.onclick = async () => { ck.disabled = true;
+        try { if (pagaToda){ await limparMarcas(k.id, S.ref); await savePagamentoCard(k.id, S.ref, 0); toast("Fatura desmarcada"); }
+          else { await savePagamentoCard(k.id, S.ref, fat); toast("Fatura paga ✓"); } }
+        catch(e){ ck.disabled = false; toast(errMsg(e)); } };
+      w.appendChild(ck); }
+    cardsEl.appendChild(w);
   });
   const add = document.createElement("button"); add.className = "cc add"; add.textContent = "+ Adicionar cartão";
   add.onclick = () => openCard(null); cardsEl.appendChild(add);
