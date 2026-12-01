@@ -157,6 +157,12 @@ input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid
 .filebtn{display:flex;align-items:center;justify-content:center;gap:8px;border:2px dashed var(--line);border-radius:14px;padding:22px;background:var(--bg);font-weight:700;cursor:pointer;text-align:center;position:relative}
 .filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
 #login{z-index:50}
+.pwwrap{position:relative;display:block}
+.pwwrap input{padding-right:50px}
+.pwwrap input.pin{padding-left:50px}
+.eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:42px;height:42px;border:0;background:none;color:var(--muted);display:grid;place-items:center;border-radius:8px;padding:0}
+.eye:hover{color:var(--ink)}
+.eye svg{width:22px;height:22px}
 .linkbtn{background:none;border:0;color:var(--accent);font-weight:700;padding:6px;text-decoration:underline}
 .okmsg{color:var(--good);font-size:.85rem}
 @media (prefers-reduced-motion:no-preference){.sheet{animation:up .22s ease-out}@keyframes up{from{transform:translateY(24px);opacity:.6}}}
@@ -236,6 +242,26 @@ input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid
 <div class="lock" id="login"><div class="lock-card" id="loginBody"><h2>Minhas Faturas</h2><p class="lock-sub">Carregando…</p></div></div>
 <div id="modal"></div>
 <div class="toast" id="toast" hidden></div>
+
+<script>
+// Botão de olho para mostrar/ocultar senha e PIN em qualquer campo de senha.
+(() => {
+  const OLHO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const RISCADO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7c2 0 3.8.7 5.2 1.6M22 12s-3.5 7-10 7c-2 0-3.8-.7-5.2-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M3 3l18 18"/></svg>';
+  function addEye(inp){
+    if (inp.dataset.eye) return; inp.dataset.eye = "1";
+    const w = document.createElement("span"); w.className = "pwwrap";
+    inp.parentNode.insertBefore(w, inp); w.appendChild(inp);
+    const b = document.createElement("button"); b.type = "button"; b.className = "eye";
+    const draw = () => { const vis = inp.type === "text"; b.innerHTML = vis ? RISCADO : OLHO; b.setAttribute("aria-label", vis ? "Ocultar senha" : "Mostrar senha"); b.title = vis ? "Ocultar" : "Mostrar"; };
+    b.onmousedown = e => e.preventDefault();
+    b.onclick = () => { inp.type = inp.type === "password" ? "text" : "password"; draw(); inp.focus(); };
+    draw(); w.appendChild(b);
+  }
+  const scan = () => document.querySelectorAll('input[type=password]:not([data-eye])').forEach(addEye);
+  new MutationObserver(scan).observe(document.body, { childList: true, subtree: true }); scan();
+})();
+</script>
 
 <!-- ============================================================
      CONFIGURAÇÃO DO FIREBASE
