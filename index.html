@@ -1,7 +1,8 @@
-<!doctype html><html lang="pt-BR"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="pt-BR"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1">
 <title>Minhas Faturas</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Faturas">
 <meta name="theme-color" content="#0F6B4F">
 <link rel="icon" href="icone.png">
@@ -30,7 +31,7 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 110px}
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:110px}
 .wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
 .num{font-variant-numeric:tabular-nums}
 h1,h2{font-family:var(--f-display);margin:0;text-wrap:balance}
@@ -177,6 +178,7 @@ input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid
     </div>
     <div class="top-actions">
       <button class="ghost" id="btnPerfil" hidden></button>
+      <button class="ghost" id="btnSair" hidden>Sair da conta</button>
       <button class="ghost" id="btnInstall" hidden>⬇ Instalar no PC</button>
       <button class="ghost" id="btnImport">⬆ Importar fatura</button>
       <button class="ghost" id="btnCards">Meus cartões</button>
@@ -1268,9 +1270,18 @@ function logout(){
   try { localStorage.removeItem(LSP); } catch(e){}
   closeModal(); perfilBtn(); render(); lockView(S.perfis && S.perfis.length ? "pick" : "create");
 }
-function perfilBtn(){ const b = $("btnPerfil"); b.hidden = !S.perfil; if (S.perfil) b.textContent = S.perfil.nome + " · trocar"; }
+function perfilBtn(){ const b = $("btnPerfil"); b.hidden = !S.perfil; if (S.perfil) b.textContent = S.perfil.nome + " · trocar"; $("btnSair").hidden = !window.fbSair; }
 function lockMsg(t){ const el = $("lockBody"); el.innerHTML = ""; const p = document.createElement("p"); p.className = "lock-sub"; p.textContent = t; el.appendChild(p); }
 function lockView(mode, sel){
+  lockView0(mode, sel);
+  if (window.fbSair && mode !== "loading"){
+    const em = window.fbEmail ? window.fbEmail() : "";
+    const b = document.createElement("button"); b.className = "linkbtn"; b.type = "button";
+    b.textContent = "Sair da conta" + (em ? " (" + em + ")" : "") + " / entrar com outra";
+    b.onclick = () => window.fbSair(); $("lockBody").appendChild(b);
+  }
+}
+function lockView0(mode, sel){
   $("lock").hidden = false; document.body.style.overflow = "hidden";
   const el = $("lockBody"); el.innerHTML = "";
   const h = document.createElement("h2"); const sub = document.createElement("p"); sub.className = "lock-sub";
@@ -1353,6 +1364,7 @@ $("fab").onclick = openNovo;
 $("btnConta").onclick = () => openConta(null, "casa");
 $("btnCards").onclick = openCardsList;
 $("btnImport").onclick = openImport;
+$("btnSair").onclick = () => window.fbSair && window.fbSair();
 $("btnPerfil").onclick = () => S.perfil && openPerfilMenu();
 $("prev").onclick = () => { S.ref--; render(); };
 $("next").onclick = () => { S.ref++; render(); };
