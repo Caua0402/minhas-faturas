@@ -188,7 +188,6 @@ input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid
       <button class="ghost" id="btnInstall" hidden>⬇ Instalar no PC</button>
       <button class="ghost" id="btnImport">Importar fatura</button>
       <button class="ghost" id="btnCards">Meus cartões</button>
-      <button class="ghost" id="btnExport" hidden>Exportar para Excel</button>
     </div>
   </header>
 
@@ -579,7 +578,6 @@ function render(){
       n.textContent = `+ ${fx.length} conta${pl} fixa${pl} no cartão (${brl(tot)}): ${fx.map(x => x.c.desc).join(", ")}. Já soma${fx.length === 1 ? "" : "m"} na fatura; aparece${fx.length === 1 ? "" : "m"} só em Contas fixas.`;
       listEl.appendChild(n); } }
   renderChart(); renderCats([...inst, ...bol.map(x => ({ c: { categoria: x.f.categoria }, v: x.v }))]);
-  $("btnExport").hidden = !S.compras.length || !downloads;
 }
 
 function renderChart(){
@@ -1105,7 +1103,7 @@ function openImport(){
   const st = { items: [], kind: "banco", cartaoId: S.filter !== "all" ? S.filter : S.cards[0].id, mes: S.ref };
   const idx2month = i => Math.floor(i/12) + "-" + String(i%12+1).padStart(2,"0");
   body.innerHTML = `
-    <div class="preview">No app do banco, exporte a fatura em <b>CSV</b> ou <b>OFX</b> e escolha o arquivo aqui. Também aceita o arquivo do botão “Exportar para Excel” deste app.</div>
+    <div class="preview">No app do banco, exporte a fatura em <b>CSV</b> ou <b>OFX</b> e escolha o arquivo aqui.</div>
     <label class="filebtn"><input type="file" id="iFile"><span id="iFileLbl">📄 Escolher arquivo da fatura</span></label>
     <div id="iStep" style="display:flex;flex-direction:column;gap:14px" hidden>
       <div class="field"><span id="iCardsLbl">Cartão da fatura</span><div class="chips" id="iCards"></div></div>
@@ -1368,14 +1366,6 @@ function openPerfilMenu(){
   }
 }
 
-// export CSV (abre no Excel)
-$("btnExport").onclick = async () => {
-  const head = ["Data","Descrição","Cartão","Categoria","Valor total","Parcelas","Valor da parcela","1ª fatura","Última fatura"];
-  const rows = [...S.compras].sort((a,b)=>a.data.localeCompare(b.data)).map(c => { const k = S.cards.find(x=>x.id===c.cartaoId)||{nome:"?"}; const f = firstIdx(c), n = Math.max(1,c.parcelas|0);
-    const [y,m,d] = c.data.split("-"); return [`${d}/${m}/${y}`, c.desc, k.nome, c.categoria, c.valor.toFixed(2).replace(".",","), n, parcelaValor(c,1%n).toFixed(2).replace(".",","), short(f), short(f+n-1)]; });
-  const csv = "﻿" + [head, ...rows].map(r => r.map(x => `"${String(x).replace(/"/g,'""')}"`).join(";")).join("\r\n");
-  try { await downloads.save({ filename: "minhas-faturas.csv", data: new Blob([csv], {type:"text/csv"}) }); } catch(e){ toast("Download cancelado"); }
-};
 $("fab").onclick = openNovo;
 $("btnConta").onclick = () => openConta(null, "casa");
 $("btnCards").onclick = openCardsList;
